@@ -1,0 +1,77 @@
+{
+  "status": "PROTOTYPE / REVIEW AND PILOT ONLY",
+  "config": {
+    "seed": 2026,
+    "issue_date": "2017-11-17",
+    "campaign_start": "2017-11-24",
+    "campaign_end": "2017-11-28",
+    "feature_start": "2017-03-03",
+    "validation_start": "2017-09-01",
+    "training_cutoff": "2017-09-01",
+    "lead_days": 7,
+    "horizon_days": 4,
+    "lookback_days": 56,
+    "min_history": 20,
+    "top_sellers_to_help": 30,
+    "campaign_multiplier": 1.0
+  },
+  "versions": {
+    "python": "3.12.16",
+    "pandas": "2.3.3",
+    "numpy": "2.5.5",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "features": [
+    "orders_7",
+    "orders_28",
+    "orders_56",
+    "units_28",
+    "units_56",
+    "active_days_28",
+    "mean_units_28",
+    "mean_gmv_28",
+    "mean_freight_28",
+    "mean_distance_28",
+    "seller_age_days",
+    "closed_handoffs_56",
+    "late_rate_smoothed",
+    "handoff_median_56",
+    "open_28_proxy",
+    "month",
+    "target_month"
+  ],
+  "demand_selected": {
+    "y_orders": "baseline_28d",
+    "y_units": "baseline_28d"
+  },
+  "risk_selected": "history_volume",
+  "risk_target": "any late handoff among eligible target orders in 4-day seller window",
+  "as_of_policy": "all behavioral features strictly before issue time; mature targets only for fit",
+  "capacity_assumptions": {
+    "packers_available": 1.0,
+    "minutes_per_unit": 5.0,
+    "hours_per_packer_day": 6.0,
+    "productive_utilization": 0.75,
+    "hourly_labor_cost_brl": 15.0
+  },
+  "finance_assumptions": {
+    "avoidable_service_cost_per_late_order_brl": 8.0,
+    "incremental_completed_orders_per_event": 0.0,
+    "platform_contribution_per_incremental_order_brl": 12.0,
+    "other_intervention_cost_per_event_brl": 200.0,
+    "implementation_cost_12m_brl": 3000.0,
+    "monthly_system_cost_brl": 100.0,
+    "comparable_events_12m": 1
+  },
+  "limitations": [
+    "one Black Friday; no campaign attribution",
+    "observed sales, not stockout-censored demand",
+    "no exact seller names/capacity/inventory/true profit",
+    "risk selection bias: valid single-seller handoffs",
+    "ZIP distance is not routing time",
+    "simulation is not causal evidence",
+    "planning buffer not guaranteed coverage on event distribution shift"
+  ],
+  "review_retrospective": "Sprint Review pending team discussion; retrospective left blank by user request"
+}

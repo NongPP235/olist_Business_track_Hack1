@@ -1,0 +1,32 @@
+{
+  "name": "olist-campaign-lab",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test:e2e": "playwright test",
+    "prebuild": "node scripts/vendor-assets.mjs",
+    "predev": "node scripts/vendor-assets.mjs"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans": "5.3.0",
+    "@fontsource/ibm-plex-sans-thai": "5.3.0",
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "swagger-ui-dist": "5.36.0",
+    "vis-network": "9.1.6"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "puppeteer-core": "^25.19.0",
+    "typescript": "~5.9.0",
+    "vite": "^7.0.0"
+  }
+}

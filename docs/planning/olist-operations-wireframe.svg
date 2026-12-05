@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1190" viewBox="0 0 1440 1190" role="img" aria-labelledby="title desc">
+  <title id="title">ภาพร่างแผนรายร้านสำหรับทีม Olist Operations</title>
+  <desc id="desc">Reference wireframe created before the local Operations implementation. Consult OPERATIONS_IMPLEMENTATION.md for delivered behavior. ตัวเลขสมมติ ไม่ใช่ผลจาก Dataset แสดง 3 งาน 12 ชิ้น ของขาด 1 ชิ้น ทีมสมมติ 2 คน และผลกระทบ R$56</desc>
+  <style>
+    text{font-family:Tahoma,'Segoe UI',sans-serif;fill:#182a24;font-size:16px} .brand{font-size:30px;font-weight:bold} .heading{font-size:29px;font-weight:bold} .total{font-size:37px;font-weight:bold} .amount{font-size:26px;font-weight:bold} .muted{fill:#586b63;font-size:14px} .small{font-size:13px} .section{font-size:21px;font-weight:bold} .large{font-size:32px;font-weight:bold} .strong{font-weight:bold} .accent{fill:#0d5b43} .danger{fill:#994b36} .warn{fill:#805d27} .rule{stroke:#c9d4ce;stroke-width:1} .white{fill:#fff}
+  </style>
+  <rect width="1440" height="1190" fill="#f7faf8"/>
+  <text x="48" y="50" class="brand accent">olist.</text>
+  <text x="143" y="49" class="muted">Operations</text>
+  <text x="357" y="49">ร้านที่ต้องดูแล</text>
+  <rect x="510" y="20" width="217" height="46" rx="6" fill="#e4ece7"/>
+  <text x="532" y="49" class="accent strong">แผนสินค้าและแรงงาน</text>
+  <text x="772" y="49">ทดลองแผน</text>
+  <text x="930" y="49">ผลทดสอบโมเดล</text>
+  <line x1="48" y1="85" x2="1392" y2="85" class="rule"/>
+  <text x="48" y="119" class="muted">ภาพร่างสำหรับวางแผน UX เท่านั้น • ทุกตัวเลขด้านล่างเป็นตัวอย่างสมมติ</text>
+  <text x="48" y="152" class="muted">ร้านที่ต้องดูแล  /  ร้านตัวอย่าง A  /  แผนเตรียมสินค้า</text>
+  <text x="48" y="194" class="heading">แผนเตรียมสินค้า · ร้านตัวอย่าง A</text>
+  <text x="48" y="224" class="muted">แผนทดลอง 24 พ.ย. 2017 เวลา 09:00 • กำหนดในหน้านี้คือส่งมอบให้ขนส่ง</text>
+  <rect x="1110" y="162" width="282" height="48" rx="6" fill="#0d5b43"/>
+  <text x="1251" y="192" text-anchor="middle" class="white strong">ทดลองปรับแผน</text>
+  <rect x="48" y="255" width="1344" height="111" rx="8" fill="#edf2ef"/>
+  <text x="73" y="285" class="muted">งานของร้านที่เลือก</text>
+  <text x="73" y="333" class="large">3 ออเดอร์</text>
+  <line x1="365" y1="274" x2="365" y2="346" class="rule"/>
+  <text x="391" y="285" class="muted">สินค้าที่ต้องเตรียมทั้งหมด</text>
+  <text x="391" y="333" class="large">12 ชิ้น</text>
+  <line x1="695" y1="274" x2="695" y2="346" class="rule"/>
+  <text x="721" y="285" class="muted">เสี่ยงในกรณีฐาน</text>
+  <text x="721" y="333" class="large danger">2 / 3 งาน</text>
+  <line x1="1031" y1="274" x2="1031" y2="346" class="rule"/>
+  <text x="1058" y="285" class="muted">สต็อกที่ยังขาด</text>
+  <text x="1058" y="333" class="large warn">1 ชิ้น</text>
+  <text x="48" y="411" class="section">ออเดอร์ที่ต้องเตรียม</text>
+  <text x="48" y="438" class="muted">เรียงตามกำหนดส่ง • กางแถวเพื่อดู SKU ราคา และการจัดสรรของ</text>
+  <rect x="48" y="456" width="867" height="46" rx="4" fill="#edf2ef"/>
+  <text x="62" y="485" class="small">ออเดอร์</text>
+  <text x="181" y="485" class="small">กำหนด</text>
+  <text x="314" y="485" class="small">ต้องเตรียม</text>
+  <text x="444" y="485" class="small">จัดสรร / ต้องใช้</text>
+  <text x="619" y="485" class="small">คน-นาที</text>
+  <text x="749" y="485" class="small">สาเหตุ / สถานะ</text>
+  <text x="62" y="538" class="strong">B-002</text><text x="181" y="538">09:30</text><text x="329" y="538">4 ชิ้น</text><text x="476" y="538">4 / 4</text><text x="644" y="538">26</text><text x="749" y="538" class="danger">เวลาไม่พอ</text>
+  <line x1="48" y1="561" x2="915" y2="561" class="rule"/>
+  <text x="62" y="598" class="strong">C-003</text><text x="181" y="598">09:30</text><text x="329" y="598">2 ชิ้น</text><text x="476" y="598">1 / 2</text><text x="644" y="598">26</text><text x="749" y="598" class="warn">ของขาด 1 ชิ้น</text>
+  <line x1="48" y1="621" x2="915" y2="621" class="rule"/>
+  <text x="62" y="658" class="strong">A-001</text><text x="181" y="658">10:20</text><text x="329" y="658">6 ชิ้น</text><text x="476" y="658">6 / 6</text><text x="644" y="658">20</text><text x="749" y="658" class="accent">พร้อมตามแผน</text>
+  <line x1="48" y1="681" x2="915" y2="681" class="rule"/>
+  <text x="48" y="710" class="muted">รวมงาน 72 คน-นาที: เล็ก 6×3 + กลาง 4×6 + ใหญ่ 2×12 + เช็ก/ฉลาก 3×2</text>
+  <text x="48" y="737" class="muted">เวลา 3 / 6 / 12 นาทีต่อชิ้นเป็นค่าประมาณที่แก้ได้ ไม่ได้จับเวลาจาก Dataset</text>
+  <rect x="949" y="394" width="443" height="352" rx="8" fill="#edf2ef"/>
+  <text x="974" y="432" class="section">ทีมงานในกรณีฐาน</text>
+  <text x="974" y="462" class="muted">ค่าประมาณ • เจ้าหน้าที่แก้และยืนยันได้</text>
+  <text x="974" y="505">คนที่มีในสถานการณ์</text><text x="1366" y="505" text-anchor="end" class="strong">2 คน</text>
+  <text x="974" y="542">ชั่วโมงที่จ่าย / คน</text><text x="1366" y="542" text-anchor="end">2 ชั่วโมง</text>
+  <text x="974" y="579">เวลาที่ใช้ทำงานได้</text><text x="1366" y="579" text-anchor="end">75%</text>
+  <text x="974" y="616">ค่าแรงอ้างอิงปี 2017</text><text x="1366" y="616" text-anchor="end">R$4.26 / ชม.</text>
+  <line x1="974" y1="638" x2="1366" y2="638" class="rule"/>
+  <text x="974" y="674" class="strong">ค่าแรงกะเดิม</text><text x="1366" y="674" text-anchor="end" class="strong">R$17.04</text>
+  <text x="974" y="716" class="muted">เพิ่มคนช่วยเรื่องเวลา แต่ยังต้องเติมของที่ขาด</text>
+  <rect x="48" y="785" width="1344" height="283" rx="8" fill="#edf2ef"/>
+  <text x="73" y="826" class="section">ผลกระทบต่อร้านค้าในสถานการณ์นี้</text>
+  <text x="73" y="855" class="muted">กำไรที่อาจสูญเสีย รวมค่าแก้ปัญหาเพิ่ม • ไม่ใช่ความเสียหายที่เกิดขึ้นจริง</text>
+  <text x="1366" y="839" text-anchor="end" class="total danger">R$56.00</text>
+  <line x1="73" y1="879" x2="1366" y2="879" class="rule"/>
+  <text x="73" y="914">กำไรส่วนที่อาจเสีย</text><text x="73" y="952" class="amount">R$30.00</text>
+  <text x="506" y="914">ค่าประสานงาน / แพ็กใหม่</text><text x="506" y="952" class="amount">R$10.00</text>
+  <text x="939" y="914">ค่าส่งเร่งด่วนส่วนเพิ่ม</text><text x="939" y="952" class="amount">R$16.00</text>
+  <text x="73" y="987" class="muted">มูลค่างานเสี่ยง R$600 • สมมติเสียยอดขาย 20% • margin 25% • ค่าแรงกะเดิมแสดงแยก ไม่บวกซ้ำ</text>
+  <line x1="73" y1="1008" x2="1366" y2="1008" class="rule"/>
+  <text x="73" y="1042" class="muted">ผลค่าธรรมเนียมต่อ Olist: ยังไม่ระบุอัตรา จึงยังไม่แสดงตัวเลข</text>
+  <text x="48" y="1113" class="muted">หน้าทดลองแผนแยก: กรอกชื่อ/ราคา/จำนวนสินค้า ออเดอร์ สต็อก ยอดจอง คน กะ ค่าแรง และต้นทุน แล้วประเมินใหม่</text>
+  <text x="48" y="1142" class="muted">ข้อมูลว่างคือยังไม่ทราบ • ผลจำลองความพร้อมแยกจากคะแนนประวัติของโมเดล • ทุกสมมติฐานแก้ไขและยืนยันได้</text>
+</svg>

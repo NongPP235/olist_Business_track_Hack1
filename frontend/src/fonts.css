@@ -1,0 +1,17 @@
+/* K2D supplied in font/K2D.zip. SIL Open Font License: /licenses/k2d/OFL.txt. */
+@font-face{
+ font-family:'K2D';font-style:normal;font-weight:400;font-display:swap;
+ src:url('./assets/fonts/k2d/K2D-Regular.ttf') format('truetype');
+}
+@font-face{
+ font-family:'K2D';font-style:normal;font-weight:500;font-display:swap;
+ src:url('./assets/fonts/k2d/K2D-Medium.ttf') format('truetype');
+}
+@font-face{
+ font-family:'K2D';font-style:normal;font-weight:600;font-display:swap;
+ src:url('./assets/fonts/k2d/K2D-SemiBold.ttf') format('truetype');
+}
+@font-face{
+ font-family:'K2D';font-style:normal;font-weight:700;font-display:swap;
+ src:url('./assets/fonts/k2d/K2D-Bold.ttf') format('truetype');
+}

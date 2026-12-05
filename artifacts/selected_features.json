@@ -1,0 +1,19 @@
+[
+  "orders_7",
+  "orders_28",
+  "orders_56",
+  "units_28",
+  "units_56",
+  "active_days_28",
+  "mean_units_28",
+  "mean_gmv_28",
+  "mean_freight_28",
+  "mean_distance_28",
+  "seller_age_days",
+  "closed_handoffs_56",
+  "late_rate_smoothed",
+  "handoff_median_56",
+  "open_28_proxy",
+  "month",
+  "target_month"
+]

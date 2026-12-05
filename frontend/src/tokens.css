@@ -1,0 +1,48 @@
+/* Shared tokens · Olist Operations · blue / yellow / white · v2.1.0 */
+:root {
+ /* K2D covers Thai, Latin and numerals using the user's local font files. */
+ --font-body: 'K2D', 'Segoe UI', Tahoma, sans-serif;
+ --font-display: var(--font-body); --font-outlier: Consolas, monospace;
+ /* White canvas; cool blue neutrals; royal blue for actions, warm yellow for emphasis.
+    Yellow carries dark ink. Semantic status hues remain distinct from brand emphasis. */
+ --blue: oklch(48% .185 262); --yellow: oklch(86% .15 92);
+ --canvas: #fff; --ink: oklch(25% .028 260);
+ --muted: oklch(46% .022 260); --line: oklch(86% .012 260);
+ --amber: oklch(43% .085 85); --red: oklch(46% .080 28);
+ --color-paper: var(--canvas); --color-paper-2: oklch(98% .004 260);
+ --color-paper-3: oklch(94% .025 262); --color-ink: var(--ink);
+ --color-ink-2: oklch(35% .035 260); --color-muted: var(--muted);
+ --color-rule: var(--line); --color-accent: var(--blue);
+ --color-accent-ink: #fff; --color-focus: var(--color-accent);
+ --color-secondary: var(--yellow); --color-secondary-ink: var(--color-ink);
+ --color-secondary-paper: oklch(96% .06 95);
+ --color-secondary-hover: oklch(82% .15 88);
+ --color-field-edge: oklch(56% .025 260);
+ --color-error: var(--red); --color-error-paper: oklch(96% .014 28);
+ --color-warning: var(--amber); --color-warning-paper: var(--color-secondary-paper);
+ --color-success: oklch(42% .055 155); --color-success-paper: oklch(96% .014 155);
+ --color-chart-line: var(--blue); --color-chart-fill: var(--color-chart-line);
+ --color-chart-grid: var(--color-rule); --color-chart-validation: var(--color-secondary-paper);
+ --color-chart-holdout: var(--color-ink-2);
+ --color-on-accent-muted: oklch(92% .025 262);
+ --color-accent-hover: oklch(41% .17 262);
+ --color-nav-paper: var(--color-brand-paper); --color-nav-ink: var(--color-brand-ink);
+ --color-nav-hover: var(--color-accent); --color-nav-active-paper: var(--color-accent);
+ --color-brand-paper: var(--color-accent-hover); --color-brand-ink: var(--yellow);
+ --color-backdrop: oklch(25% .028 260 / .72);
+ --color-transparent: transparent; --color-shadow: oklch(25% .028 260 / .07);
+ --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px;
+ --space-md: 16px; --space-lg: 24px; --space-xl: 32px; --space-2xl: 48px;
+ --space-3xl: 64px; --space-4xl: 96px;
+ --text-xs: .75rem; --text-sm: .875rem; --text-md: 1rem; --text-lg: 1.125rem;
+ --text-xl: 1.25rem; --text-2xl: 1.5rem; --text-3xl: 1.875rem;
+ --text-display: 1.875rem; --text-display-s: 1.5rem; --text-section: 1.25rem;
+ --text-title: 1.125rem; --text-lead: 1rem; --display-weight: 600;
+ --container: 1360px; --sidebar-width: 208px; --gutter: 32px; --gap-columns: 32px;
+ --control-size: 44px; --radius-card: 8px; --radius-control: 6px; --radius-pill: 999px;
+ --rule-hair: 1px; --shadow-card: none; --tracking-display: 0;
+ --ease-out: cubic-bezier(.16,1,.3,1); --ease-in: cubic-bezier(.7,0,.84,0);
+ --ease-in-out: cubic-bezier(.65,0,.35,1); --dur-micro: 120ms; --dur-short: 220ms;
+ --dur-long: 420ms; --z-base: 1; --z-raised: 10; --z-dropdown: 100;
+ --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+}

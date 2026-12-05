@@ -1,0 +1,334 @@
+{
+  "trained_at": "2026-12-01T17:20:43.294410+00:00",
+  "seconds": 13.34,
+  "notebook_sha256": "abeb6960b82cabac733ed8379005c65aefd450cb3e6ef8f393fbe6f36cf30652",
+  "versions": {
+    "python": "3.12.16",
+    "pandas": "2.3.3",
+    "numpy": "2.5.5",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "platform": "Windows-11-10.0.26300-SP0",
+  "executed_cells": [
+    "install",
+    "base-imports",
+    "configuration",
+    "data-load",
+    "data-contracts",
+    "geo-dimension",
+    "join-facts",
+    "join-tests",
+    "snapshots-functions",
+    "snapshots",
+    "temporal-split",
+    "feature-tests",
+    "ml-imports",
+    "demand-model",
+    "risk-model",
+    "model-selection",
+    "readiness",
+    "plots",
+    "sku-plan",
+    "staff-plan",
+    "time-simulation",
+    "profit-scenarios",
+    "acceptance-tests",
+    "release-gate",
+    "export-results"
+  ],
+  "checks": [
+    {
+      "check": "columns_orders",
+      "passed": true,
+      "detail": "set()"
+    },
+    {
+      "check": "columns_customers",
+      "passed": true,
+      "detail": "set()"
+    },
+    {
+      "check": "columns_items",
+      "passed": true,
+      "detail": "set()"
+    },
+    {
+      "check": "columns_products",
+      "passed": true,
+      "detail": "set()"
+    },
+    {
+      "check": "columns_sellers",
+      "passed": true,
+      "detail": "set()"
+    },
+    {
+      "check": "columns_payments",
+      "passed": true,
+      "detail": "set()"
+    },
+    {
+      "check": "columns_reviews",
+      "passed": true,
+      "detail": "set()"
+    },
+    {
+      "check": "columns_geolocation",
+      "passed": true,
+      "detail": "set()"
+    },
+    {
+      "check": "columns_translation",
+      "passed": true,
+      "detail": "set()"
+    },
+    {
+      "check": "unique_order_id",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "unique_customer_id",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "unique_product_id",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "unique_seller_id",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "unique_product_category_name",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "unique_item_key",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "fk_orders_customer_id",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "fk_items_order_id",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "fk_items_product_id",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "fk_items_seller_id",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "fk_payments_order_id",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "fk_reviews_order_id",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "unique_geo_zip",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "order_fact_grain",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "seller_order_grain",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "gmv_reconciles_order",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "gmv_reconciles_seller",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "freight_reconciles",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "payments_reconcile",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "snapshot_unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "time_split_nonempty",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "no_train_validation_snapshot_overlap",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "feature_whitelist",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "future_order_invariance",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "future_handoff_outcome_invariance",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "training_labels_mature",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "no_current_seller_id_model_input",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "risk_has_both_classes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "stock_input_unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "stock_input_nonnegative",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "capacity_input_unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "valid_capacity",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "finance_nonnegative",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "predictions_nonnegative",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "units_at_least_orders",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "risk_range",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "no_future_rows_in_decision",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "sku_allocation_reconciles",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "missing_stock_not_zero",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "zero_reduction_no_effect",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "zero_passthrough_no_customer_effect",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "staff_zero_workload",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "exclude_future_or_unavailable_approval_days",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "exclude_future_or_unavailable_transit_days",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "exclude_future_or_unavailable_review_score",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "exclude_future_or_unavailable_payment_total",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "exclude_future_or_unavailable_order_status",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "partitions": {
+    "train_d": 22339,
+    "val_d": 13985,
+    "fit_d": 37556,
+    "test_d": 1622,
+    "train_r": 21961,
+    "val_r": 13726,
+    "fit_r": 36920,
+    "test_r": 1570
+  },
+  "holdout_policy": "2017-11-24 to 2017-11-28 exclusive; decisions issued 2017-11-17; no holdout tuning",
+  "release_status": "PROTOTYPE / REVIEW AND PILOT ONLY"
+}

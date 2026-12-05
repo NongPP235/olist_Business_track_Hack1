@@ -1,0 +1,27 @@
+# Frontend project root: campaign-web/frontend.
+.git/
+.vercel/
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+node_modules/
+dist/
+.hallmark/
+playwright-report/
+test-results/
+blob-report/
+coverage/
+*.tsbuildinfo
+*.log
+*.pid
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Keep package-lock.json, src/assets/fonts, public/licenses and build scripts.
+# Configure actual runtime secrets through Vercel Environment Variables.
