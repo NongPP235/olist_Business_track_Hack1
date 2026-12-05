@@ -7,13 +7,14 @@ import json
 from typing import Literal
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, Response, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.openapi.docs import get_swagger_ui_html
 from pydantic import BaseModel, ConfigDict, Field
 from .scenario import simulate, staffing
 from .loss import router as loss_router
 from .operations import router as operations_router
+from .repository import StorageUnavailable
 from ml.predict import score_seller, bundle
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,6 +33,11 @@ app = FastAPI(title='Olist Operations', version='1.0.0', lifespan=lifespan, docs
 app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:5173','http://127.0.0.1:5173'], allow_methods=['GET','POST'], allow_headers=['Content-Type'])
 app.include_router(loss_router)
 app.include_router(operations_router)
+
+
+@app.exception_handler(StorageUnavailable)
+async def storage_error(request,error):
+    return JSONResponse(status_code=503,content={'detail':str(error)},headers={'Cache-Control':'no-store'})
 
 
 @app.middleware('http')

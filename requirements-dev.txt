@@ -1,0 +1,3 @@
+# Keep the previously tested model/training environment, plus the cloud driver.
+-r requirements-lock.txt
+-r requirements.txt

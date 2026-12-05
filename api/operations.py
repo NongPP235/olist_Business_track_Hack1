@@ -1,11 +1,8 @@
-"""Local Olist operations API, parameterized SQLite snapshots and scenario evaluation."""
+"""Olist Operations API with shared PostgreSQL or local SQLite persistence."""
 from functools import lru_cache
-from contextlib import contextmanager
 from pathlib import Path
 from datetime import datetime,timezone
 import json
-import os
-import sqlite3
 import uuid
 from typing import Literal
 from fastapi import APIRouter,HTTPException,Query
@@ -13,6 +10,7 @@ from pydantic import Field
 from domain.operations import Scenario,Contract,evaluate,WAGES,VERSION
 from domain.assumptions import PRESETS,make_assumed_scenario
 from domain.queue_readiness import PROJECTION_VERSION,projection_signature,deadline_summary
+from .repository import repository
 
 ROOT=Path(__file__).resolve().parents[1]
 router=APIRouter(prefix='/api/operations',tags=['Olist Operations'])
@@ -25,31 +23,17 @@ def data():
     return json.loads(path.read_text(encoding='utf-8'))
 
 
-@contextmanager
-def connect():
-    path=Path(os.environ.get('OLIST_CASE_DB',str(ROOT/'local_data/operations.sqlite3')))
-    path.parent.mkdir(parents=True,exist_ok=True)
-    db=sqlite3.connect(path,timeout=10)
-    db.row_factory=sqlite3.Row
-    db.execute('CREATE TABLE IF NOT EXISTS scenarios (id TEXT PRIMARY KEY, title TEXT NOT NULL, seller_id TEXT, created_at TEXT NOT NULL, version TEXT NOT NULL, payload TEXT NOT NULL, result TEXT NOT NULL)')
-    db.execute('CREATE TABLE IF NOT EXISTS observations (id TEXT PRIMARY KEY, case_id TEXT NOT NULL, order_id TEXT NOT NULL, recorded_at TEXT NOT NULL, prep_minutes REAL, handoff_at TEXT, note TEXT NOT NULL)')
-    try:
-        with db:yield db
-    finally:db.close()
-
-
 @router.get('/queue')
 def queue(q:str='',state:str='',status:str='all',offset:int=Query(0,ge=0),limit:int=Query(20,ge=1,le=100),
           preset:Literal['trend','tight','ready']='trend',deadline_scope:Literal['all','not_overdue','overdue']='all'):
     d=data();rows=d['queue']
     projections=queue_projections();metadata=queue_deadlines()
     selected=next(p for p in PRESETS if p['key']==preset)
-    with connect() as db:
-        stored=db.execute('SELECT id,title,seller_id,created_at,result FROM scenarios WHERE seller_id IS NOT NULL ORDER BY created_at DESC').fetchall()
+    with repository() as repo:stored=repo.cases(seller_only=True)
     latest={}
     for record in stored:
         if record['seller_id'] in latest:continue
-        result=json.loads(record['result'])
+        result=record['result']
         latest[record['seller_id']]={'id':record['id'],'title':record['title'],'created_at':record['created_at'],'complete':result['complete'],
                                       'base_late_orders':result['summary']['base_late_orders'],'shortage_units':result['summary']['shortage_units'],'orders':result['summary']['orders']}
     rows=[dict(r,**metadata[r['seller_id']],has_saved_plan=r['seller_id'] in latest,latest_plan=latest.get(r['seller_id']),
@@ -128,22 +112,23 @@ class Save(Contract):
 @router.post('/cases')
 def save_case(body:Save):
     s=body.scenario;result=evaluate(s);id=uuid.uuid4().hex;now=datetime.now(timezone.utc).isoformat()
-    with connect() as db:
-        db.execute('INSERT INTO scenarios VALUES (?,?,?,?,?,?,?)',(id,s.title,s.seller_id,now,VERSION,s.model_dump_json(),json.dumps(result,ensure_ascii=False,allow_nan=False)))
+    with repository() as repo:
+        repo.insert_case({'id':id,'title':s.title,'seller_id':s.seller_id,'created_at':now,'version':VERSION,
+                          'payload':s.model_dump(mode='json'),'result':result})
     return {'id':id,'title':s.title,'created_at':now,'version':VERSION}
 
 
 @router.get('/cases')
 def list_cases():
-    with connect() as db:rows=db.execute('SELECT id,title,seller_id,created_at,version,result FROM scenarios ORDER BY created_at DESC LIMIT 100').fetchall()
-    return {'items':[dict(id=r['id'],title=r['title'],seller_id=r['seller_id'],created_at=r['created_at'],version=r['version'],summary=json.loads(r['result'])['summary']) for r in rows]}
+    with repository() as repo:rows=repo.cases()
+    return {'items':[dict(id=r['id'],title=r['title'],seller_id=r['seller_id'],created_at=r['created_at'],version=r['version'],summary=r['result']['summary']) for r in rows]}
 
 
 @router.get('/cases/{case_id}')
 def get_case(case_id:str):
-    with connect() as db:r=db.execute('SELECT * FROM scenarios WHERE id=?',(case_id,)).fetchone()
+    with repository() as repo:r=repo.case(case_id)
     if not r:raise HTTPException(404,'ไม่พบแผนที่บันทึก')
-    return {'id':r['id'],'created_at':r['created_at'],'scenario':json.loads(r['payload']),'result':json.loads(r['result'])}
+    return {'id':r['id'],'created_at':r['created_at'],'scenario':r['payload'],'result':r['result']}
 
 
 class Observation(Contract):
@@ -158,13 +143,14 @@ def record_observation(case_id:str,body:Observation):
     case=get_case(case_id)
     if body.order_id not in {o['order_id'] for o in case['scenario']['orders']}:raise HTTPException(422,'ออเดอร์นี้ไม่ได้อยู่ในแผนที่บันทึก')
     id=uuid.uuid4().hex;now=datetime.now(timezone.utc).isoformat()
-    with connect() as db:
-        db.execute('INSERT INTO observations VALUES (?,?,?,?,?,?,?)',(id,case_id,body.order_id,now,body.prep_minutes,body.handoff_at.isoformat() if body.handoff_at else None,body.note))
+    with repository() as repo:
+        repo.insert_observation({'id':id,'case_id':case_id,'order_id':body.order_id,'recorded_at':now,
+                                 'prep_minutes':body.prep_minutes,'handoff_at':body.handoff_at.isoformat() if body.handoff_at else None,'note':body.note})
     return {'id':id,'recorded_at':now}
 
 
 @router.get('/cases/{case_id}/observations')
 def observations(case_id:str):
     get_case(case_id)
-    with connect() as db:rows=db.execute('SELECT * FROM observations WHERE case_id=? ORDER BY recorded_at',(case_id,)).fetchall()
-    return {'items':[dict(r) for r in rows]}
+    with repository() as repo:rows=repo.observations(case_id)
+    return {'items':rows}

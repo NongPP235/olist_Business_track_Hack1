@@ -8,9 +8,30 @@ The workspace `.gitignore` and `campaign-web/.gitignore` protect environment sec
 
 The artifact allowlist keeps three Operations JSON files plus `dashboard.json`, `model_bundle.joblib` and `loss_evidence.json` used by the current API. Candidate models and selected training evidence remain eligible for Git to preserve developer verification; `.vercelignore` excludes those development-only artifacts from backend CLI uploads. Runtime artifacts belong in the private backend bundle, not `frontend/public/`. `domain/*.py` must remain present and byte-consistent with the signed queue projections. Graphify remains an internal development reference and is not served by the website.
 
-For the proposed two-project Vercel setup, select `campaign-web` as the backend Root Directory and `campaign-web/frontend` as the Vite frontend Root Directory (adjust if the repository already starts at `campaign-web`). Their respective `.vercelignore` files omit local state from CLI uploads. Vercel Git deployments use the files committed to Git, so ignore rules do not remove files that were already tracked. These files do not push to GitHub, deploy a service or migrate a database.
+This repository starts at `campaign-web`. Select the repository root (`.`) for the Vercel backend and `frontend` for the Vite frontend. Their `.vercelignore` files omit local state from CLI uploads; the backend function's `excludeFiles` also removes training artifacts and frontend files from its bundle. Git deployments use files committed to Git, so ignore rules do not remove files that were already tracked.
 
-Cloud deployment is **not implemented yet**: the current API still uses SQLite. Remaining work includes a Vercel FastAPI entrypoint/runtime dependencies and configuration, frontend `/api` routing, a Supabase PostgreSQL adapter and SQL migrations, environment setup, user authorization, and Preview verification. `.env.example` documents the current SQLite setting and the planned backend-only `DATABASE_URL`; the latter is not consumed by the current application. No actual credentials are included. Set production secrets in Vercel Environment Variables, not in browser `VITE_*` values or source files.
+Cloud source/configuration is implemented for the user-selected **shared demo**: `app.py` exports an Operations-only FastAPI application; `api/repository.py` selects PostgreSQL when `DATABASE_URL` is set and local SQLite otherwise. Vercel never silently falls back to SQLite. The frontend's `api/proxy.ts` forwards `/api` to its configured backend. Deployment and the user's actual Supabase connection still need dashboard configuration and cloud verification. This increment has no login or per-user plan isolation: every demo visitor uses the same saved workspace. Do not put private business data into this shared demo.
+
+## Supabase and Vercel setup (shared demo)
+
+1. In the Supabase project, open **SQL Editor → New query**. Paste and run the complete file `supabase/migrations/202612050001_operations.sql`. It creates `olist_app.scenarios` and `olist_app.observations` in a private schema, with indexes and anonymous Data API access denied. Run it as the project database owner. The frontend does not connect directly to these tables. Only saved plans and observations move into PostgreSQL; the original nine Olist CSVs remain the source of the frozen Operations evidence.
+2. Open **Connect → Transaction pooler**. Copy the PostgreSQL URI, replace the password placeholder and retain its host/username/port. Percent-encode special characters in the password. The backend uses Psycopg with prepared statements disabled and SSL required by default. Store this URI as `DATABASE_URL` in the Vercel **backend** project, for the environment being deployed. Never add it to frontend variables or commit it.
+3. Push the changed source, migration, `requirements*.txt`, `.python-version`, both `vercel.json` files and `frontend/package-lock.json` to the existing GitHub repository. `requirements.txt` is the small cloud runtime; use `requirements-dev.txt` for the full local/model environment. Do not retrain models in the Vercel build.
+4. Create a Vercel project such as `olist-api` from this repository. Use **Root Directory = repository root**, **Framework Preset = FastAPI**, and the default Python install/build settings. The entrypoint is `app.py`, with Python 3.12. Deploy, then visit `https://YOUR-BACKEND.vercel.app/api/health`. It must return HTTP 200 with `status: ok`, `database: postgresql` and `mode: shared_demo`. A 503 explains missing database settings, migrations or inconsistent evidence. Do not use a protected Preview URL as the frontend's upstream.
+5. Create another Vercel project such as `olist-web` from the same repository. Use **Root Directory = frontend**, **Framework Preset = Vite**, **Install Command = npm ci**, **Build Command = npm run build**, **Output Directory = dist**. Set `OLIST_API_ORIGIN=https://YOUR-BACKEND.vercel.app` in this **frontend** project, with no `/api`, path or trailing query. Use the stable production backend URL. The Node 22 server-side proxy reads it; browser code still calls its own `/api`, so no CORS changes or browser Supabase credentials are required. Redeploy after changing environment variables.
+6. Visit the frontend URL, open a historical shop, evaluate a plan, save it, refresh, and record an observation. Verify `/api/health` through the frontend as well. If Vercel returns a login page or redirect for the backend, check its Deployment Protection and the selected upstream URL. The proxy intentionally reports this as an error instead of returning HTML as JSON. Keep this workspace limited to demo data; authentication/tenant isolation remains future work.
+
+Optional local connection check (read-only, no cloud writes): copy `.env.example` to `.env`, fill `DATABASE_URL` only in that ignored file, then run with Python 3.12:
+
+```powershell
+python scripts/cloud_check.py
+```
+
+Optional migration of existing local plans: `python scripts/migrate_sqlite_to_supabase.py` reports counts without writing. Add `--apply` only to import them after the SQL migration. It reads the SQLite source without changes, imports the batch in one transaction and aborts if a remote case ID already exists. Nothing is imported automatically.
+
+Local verification: `Run.ps1 test` isolates every test database from real credentials. `npm run test:proxy` verifies the frontend proxy; `npm run test:e2e` runs the browser workflows against the local server. The read-only Supabase integration test is skipped unless a dedicated `OLIST_TEST_DATABASE_URL` is explicitly provided. Passing local checks does not claim that a Vercel deployment or the user's actual database has been tested.
+
+Primary references: [FastAPI on Vercel](https://vercel.com/docs/frameworks/backend/fastapi), [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite), [Supabase connections](https://supabase.com/docs/guides/database/connecting-to-postgres), [Psycopg prepared statements](https://www.psycopg.org/psycopg3/docs/advanced/prepare.html).
 
 เว็บ Olist Operations ภาษาไทยสำหรับทีมดูแลร้านค้า ใช้คิวออเดอร์ย้อนหลัง แผนสต็อก/แรงงานรายร้าน สมมติฐานผลกระทบ ห้องทดลองข้อมูลกรอกเอง และ SQLite. หน้าแคมเปญเก่าทั้งชุดและลิงก์เครื่องมือเดิมถูกลบแล้ว; URL แบบ ?view= เดิมกลับมาที่ Operations. ผลเทรนและการวิเคราะห์ย้อนหลังเก็บไว้ภายในโปรเจกต์.
 
@@ -44,15 +65,15 @@ npm run test:e2e
 
 Local entry point scripts/run.py reuses the verified bundled Python 3.12 and installed .analysis_deps/.notebook_deps/.web_deps. System Python 3.15 is incompatible with these cp312 wheels. No Windows policy changes are performed by these scripts.
 
-For an independent environment, use Python 3.12 with requirements-lock.txt (generated from the tested environment) and run python scripts/run.py serve. Model artifacts require matching scikit-learn versions. Re-train when changing versions.
+For an independent full local environment, use Python 3.12 with `pip install -r requirements-dev.txt` and run `python scripts/run.py serve`. This retains the tested model package versions from requirements-lock.txt while adding the cloud database driver. Model artifacts require matching scikit-learn versions. Re-train when changing versions. The small root requirements.txt alone is sufficient for the Operations-only cloud entrypoint, not the historical local training API.
 
 ## Important findings
 
 ML was actually fitted and evaluated; the validation-selected methods were the baselines. Holdout demand underestimates the Black Friday surge (order WAPE 83.04%). Treat all stock/labor recommendations as review inputs. Simulator results are assumptions, not proven treatment effects or real platform profit. The site deliberately shows these limitations and incomplete release gates.
 
-All 9 datasets were found at their previously supplied local path. Raw files are not modified or uploaded. Stock is unknown until entered. Seller names are absent; the UI uses Seller IDs. No data upload, API keys or public deployment is needed.
+All 9 datasets were found at their previously supplied local path. Raw files are not modified or uploaded. Stock is unknown until entered. Seller names are absent; the UI uses Seller IDs. Local use requires no cloud credentials; the optional cloud setup stores scenario snapshots in Supabase.
 
-Runtime ใช้ Dataset 9 ตารางและโมเดลในเครื่องเท่านั้น ไม่มี API ข้อมูลหรือ AI ภายนอก. FastAPI เป็น backend ของเราเองบน localhost. ฟอนต์และ API docs เก็บเป็นไฟล์ local; ทดสอบบล็อกคำขอออกภายนอกแล้วใช้งานได้ครบ. อินเทอร์เน็ตใช้ในขั้นติดตั้ง dependencies เท่านั้น. ค่า stock/labor/finance ที่กรอกเป็นสมมติฐาน ไม่ใช่ข้อมูลจากบริการอื่น.
+ข้อมูลธุรกิจและการคำนวณยังใช้ Dataset Olist และสมมติฐานที่กรอกเอง ไม่มี API ข้อมูลหรือ AI ภายนอก. โหมด local ใช้ FastAPI/SQLite ในเครื่องและฟอนต์ local; โหมด cloud ใช้ FastAPI บน Vercel และเชื่อม Supabase เฉพาะการเก็บแผน/ผลหน้างานตามที่ผู้ใช้อนุญาต. ค่า stock/labor/finance ที่กรอกเป็นสมมติฐาน ไม่ใช่ข้อมูลจากบริการอื่น.
 
 ## Deliverables
 

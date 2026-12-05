@@ -69,4 +69,4 @@ artifacts/*
 !artifacts/loss_evidence.json
 
 # Keep domain/*.py: queue projections verify their source-file signatures.
-# Vercel entrypoint/configuration and Supabase persistence still need implementing.
+# app.py/vercel.json configure the cloud app; DATABASE_URL is supplied by Vercel.

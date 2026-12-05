@@ -14,6 +14,8 @@ os.chdir(ROOT)
 if __name__=='__main__':
     mode=sys.argv[1] if len(sys.argv)>1 else 'serve'
     if mode=='serve':
+        from dotenv import load_dotenv
+        load_dotenv(ROOT/'.env',override=False)
         import uvicorn
         uvicorn.run('api.main:app',host='127.0.0.1',port=8000)
     elif mode=='train':
