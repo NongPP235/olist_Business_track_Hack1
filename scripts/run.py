@@ -30,6 +30,11 @@ if __name__=='__main__':
     elif mode=='assumptions':
         from ml.assumption_data import build
         build()
+    elif mode in ('configure-db','cloud-check'):
+        import runpy
+        sys.argv=[sys.argv[0],*sys.argv[2:]]
+        script='configure_supabase.py' if mode=='configure-db' else 'cloud_check.py'
+        runpy.run_path(str(ROOT/'scripts'/script),run_name='__main__')
     elif mode=='test':
         import pytest
         raise SystemExit(pytest.main(['tests','-q','--junitxml=artifacts/test-results.xml']))
@@ -53,4 +58,4 @@ if __name__=='__main__':
         (ROOT/'requirements-lock.txt').write_text('\n'.join(f'{k}=={v}' for k,v in sorted(locked.items()))+'\n',encoding='utf-8')
         print(f'Locked {len(locked)} packages from the tested runtime.')
     else:
-        raise SystemExit('Modes: serve | train | evidence | operations | assumptions | test | graph | freeze')
+        raise SystemExit('Modes: serve | train | evidence | operations | assumptions | configure-db | cloud-check | test | graph | freeze')

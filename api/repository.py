@@ -5,6 +5,7 @@ from pathlib import Path
 import json
 import os
 import sqlite3
+from urllib.parse import unquote
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -13,8 +14,16 @@ class StorageUnavailable(RuntimeError):
     """Public error messages must never include a database URI or driver exception."""
 
 
+def database_url():
+    uri=os.environ.get('DATABASE_URL','').strip()
+    markers=('[YOUR-DATABASE-PASSWORD]','[YOUR-PASSWORD]','[PROJECT-REF]','[POOLER-HOST]')
+    if any(marker in unquote(uri).upper() for marker in markers):
+        raise StorageUnavailable('DATABASE_URL ยังมีช่องตัวอย่าง กรุณาใส่รหัสผ่าน Database จริงใน .env หรือ Vercel Environment Variables')
+    return uri
+
+
 def backend_name():
-    if os.environ.get('DATABASE_URL','').strip():return 'postgresql'
+    if database_url():return 'postgresql'
     if os.environ.get('VERCEL'):raise StorageUnavailable('ตั้ง DATABASE_URL ของ Backend ใน Vercel ก่อนใช้งาน')
     return 'sqlite'
 
@@ -78,7 +87,7 @@ def repository():
         except ImportError:
             raise StorageUnavailable('ติดตั้ง PostgreSQL driver จาก requirements.txt ก่อนใช้งาน') from None
         try:
-            uri=os.environ['DATABASE_URL'].strip()
+            uri=database_url()
             options=conninfo_to_dict(uri)
             if not options.get('dbname') or not options.get('host'):
                 raise StorageUnavailable('DATABASE_URL ต้องเป็น PostgreSQL connection string จากหน้า Connect')

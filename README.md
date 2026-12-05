@@ -10,7 +10,7 @@ The artifact allowlist keeps three Operations JSON files plus `dashboard.json`, 
 
 This repository starts at `campaign-web`. Select the repository root (`.`) for the Vercel backend and `frontend` for the Vite frontend. Their `.vercelignore` files omit local state from CLI uploads; the backend function's `excludeFiles` also removes training artifacts and frontend files from its bundle. Git deployments use files committed to Git, so ignore rules do not remove files that were already tracked.
 
-Cloud source/configuration is implemented for the user-selected **shared demo**: `app.py` exports an Operations-only FastAPI application; `api/repository.py` selects PostgreSQL when `DATABASE_URL` is set and local SQLite otherwise. Vercel never silently falls back to SQLite. The frontend's `api/proxy.ts` forwards `/api` to its configured backend. Deployment and the user's actual Supabase connection still need dashboard configuration and cloud verification. This increment has no login or per-user plan isolation: every demo visitor uses the same saved workspace. Do not put private business data into this shared demo.
+Cloud source/configuration is implemented for the user-selected **shared demo**: `app.py` exports an Operations-only FastAPI application; `api/repository.py` selects PostgreSQL when `DATABASE_URL` is set and local SQLite otherwise. Vercel never silently falls back to SQLite. The frontend's `api/proxy.ts` forwards `/api` to its configured backend. The live backend and Supabase connection were verified on 2026-12-05 at https://olist-business-track-hack1.vercel.app: health returned 200, and a controlled plan/observation save-and-reload check passed; its temporary records were removed. The migration has been applied to this project's previously empty `olist_app` schema. Frontend deployment remains pending. This increment has no login or per-user plan isolation: every demo visitor uses the same saved workspace. Do not put private business data into this shared demo.
 
 ## Supabase and Vercel setup (shared demo)
 
@@ -21,11 +21,16 @@ Cloud source/configuration is implemented for the user-selected **shared demo**:
 5. Create another Vercel project such as `olist-web` from the same repository. Use **Root Directory = frontend**, **Framework Preset = Vite**, **Install Command = npm ci**, **Build Command = npm run build**, **Output Directory = dist**. Set `OLIST_API_ORIGIN=https://YOUR-BACKEND.vercel.app` in this **frontend** project, with no `/api`, path or trailing query. Use the stable production backend URL. The Node 22 server-side proxy reads it; browser code still calls its own `/api`, so no CORS changes or browser Supabase credentials are required. Redeploy after changing environment variables.
 6. Visit the frontend URL, open a historical shop, evaluate a plan, save it, refresh, and record an observation. Verify `/api/health` through the frontend as well. If Vercel returns a login page or redirect for the backend, check its Deployment Protection and the selected upstream URL. The proxy intentionally reports this as an error instead of returning HTML as JSON. Keep this workspace limited to demo data; authentication/tenant isolation remains future work.
 
-Optional local connection check (read-only, no cloud writes): copy `.env.example` to `.env`, fill `DATABASE_URL` only in that ignored file, then run with Python 3.12:
+The supplied project URI is recorded in `.env.example` for project `rtzuybghelwvzrrfjqid`, using the supplied transaction-pooler host in `ap-southeast-2`. Its password is deliberately still a placeholder. Both Vercel projects configure their Functions in `syd1` (Sydney), matching this database region; static frontend assets remain on the CDN. See [Vercel regions](https://vercel.com/docs/regions). No real credentials are stored in the repository, and no active local `.env` is created just by editing this template.
+
+Optional local setup and read-only connection check, from PowerShell in this repository:
 
 ```powershell
-python scripts/cloud_check.py
+.\Run.ps1 configure-db
+.\Run.ps1 cloud-check
 ```
+
+`configure-db` asks for the Database password with a hidden prompt, percent-encodes reserved characters automatically and writes only the ignored `.env`. It does not print the URI/password or make a network request. Use `configure-db --replace` to deliberately replace a previously configured local URI. `cloud-check` reads the settings and checks the database without writing records. Placeholder values fail before any connection attempt. For Vercel, copy the completed `DATABASE_URL` value from `.env` into the backend project's Environment Variables; do not include dotenv's surrounding quote characters. The frontend still needs `OLIST_API_ORIGIN` from the actual Vercel backend URL, which cannot be derived from a Supabase database URI.
 
 Optional migration of existing local plans: `python scripts/migrate_sqlite_to_supabase.py` reports counts without writing. Add `--apply` only to import them after the SQL migration. It reads the SQLite source without changes, imports the batch in one transaction and aborts if a remote case ID already exists. Nothing is imported automatically.
 

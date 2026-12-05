@@ -6,7 +6,7 @@ Updated 2026-12-05. This is a developer navigation map. Graphify remains local a
 | --- | --- | --- | --- |
 | data | ml/train.py, ml/loss_evidence.py, ml/operations_data.py, original analysis scripts | Nine-table joins, historical features, as-of reviews and approved/unhanded seller-order snapshot | Actual live status/event data after operator validation |
 | models | ml/train.py, ml/predict.py, model artifacts | Demand baselines, historical any-late-handoff seller-window score | Calibration with observed preparation/capacity data; no fabricated labels |
-| api | app.py (cloud), api/main.py (local), api/operations.py, api/repository.py | Operations validation/evaluation with local SQLite or Supabase PostgreSQL; shared-demo snapshots and observations | Actual cloud connection/deployment verification; multiuser authorization |
+| api | app.py (cloud), api/main.py (local), api/operations.py, api/repository.py | Operations validation/evaluation with local SQLite or Supabase PostgreSQL; live backend and DB roundtrip verified 2026-12-05 | Frontend cloud verification; multiuser authorization |
 | frontend | App.tsx → OperationsApp.tsx, OpsQueue, OpsSections, OpsEditors, OpsResults, opsTypes, operations.css | Operations-only queue, seller workspace, detailed/aggregate manual inputs, saved cases; all old campaign pages removed | Brazilian Portuguese localization and operator studies |
 | inventory | domain/operations.py allocations; OpsSections InventoryEditor; OpsEditors OrderQueue/OrderStock | Shared per-SKU stock, reservations, prepared quantities and inbound allocation; gross warehouse stock in order rows | Reconcile with measured inventory events |
 | staffing | domain/operations.py scheduling; OpsSections TeamPlanner; OpsEditors TeamFields | Read-only team summary with section draft edits, estimated packing time and paid shifts | Measured timing and actual staff calibration |
@@ -31,6 +31,8 @@ Cloud source update 2026-12-05: `frontend/api/proxy.ts` forwards same-origin `/a
 The existing any-late-window classifier is not a per-order late probability. Manual worker/stock changes feed the scenario evaluator and are not represented as features the existing classifier learned. Handoff lateness and customer-arrival lateness remain distinct event types. See OPERATIONS_IMPLEMENTATION.md for delivered scope; do not label implemented local features PLANNED merely because they also appear in the original design document.
 
 ## Internal graph use
+
+Live deployment checkpoint 2026-12-05: the private schema migration was applied after confirming `olist_app` did not exist. https://olist-business-track-hack1.vercel.app/api/health returned 200 with database=postgresql; controlled case and observation writes/reloads passed and their records were removed. The user's active local URI is in ignored `.env`, while `.env.example` remains password-free. Frontend hosting and rollout of the newer Sydney region configuration are still pending; the currently deployed backend is commit c3c033d. See artifacts/live_backend_verification_report.json. Do not infer that the frontend is deployed from backend readiness alone.
 
 Start at `graphify-out/SECTIONS.md` from the workspace root, or `../../graphify-out/SECTIONS.md` relative to this document's folder. Section JSONs include focus nodes and explicitly marked neighboring boundary nodes, so dependencies crossing sections remain visible without copying the entire graph into every section.
 
