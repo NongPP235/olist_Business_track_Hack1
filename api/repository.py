@@ -75,6 +75,28 @@ class Repository:
         self.db.execute(f'SELECT id FROM {self.prefix}scenarios LIMIT 0')
         self.db.execute(f'SELECT id FROM {self.prefix}observations LIMIT 0')
 
+    def evidence_assets(self):
+        if self.backend!='postgresql':raise StorageUnavailable('Dataset database access requires PostgreSQL')
+        import psycopg
+        try:
+            return self.db.execute('''SELECT r.dataset_id,r.imported_at,r.history_cutoff,r.source_manifest,r.asset_manifest,
+                                     a.asset_name,a.content,a.sha256
+                                     FROM olist_app.active_dataset d
+                                     JOIN olist_app.dataset_releases r ON r.dataset_id=d.dataset_id
+                                     JOIN olist_app.dataset_assets a ON a.dataset_id=r.dataset_id
+                                     WHERE d.id=1''').fetchall()
+        except (psycopg.errors.UndefinedTable,psycopg.errors.InvalidSchemaName):
+            raise StorageUnavailable('ยังไม่มีตาราง Dataset ใน Supabase ให้รัน migration และ ingest-data ก่อนใช้งาน') from None
+
+    def evidence_version(self):
+        if self.backend!='postgresql':raise StorageUnavailable('Dataset database access requires PostgreSQL')
+        import psycopg
+        try:
+            row=self.db.execute('SELECT dataset_id FROM olist_app.active_dataset WHERE id=1').fetchone()
+            return row['dataset_id'] if row else None
+        except (psycopg.errors.UndefinedTable,psycopg.errors.InvalidSchemaName):
+            raise StorageUnavailable('ยังไม่มีตาราง Dataset ใน Supabase ให้รัน migration และ ingest-data ก่อนใช้งาน') from None
+
 
 @contextmanager
 def repository():

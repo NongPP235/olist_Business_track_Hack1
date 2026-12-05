@@ -16,7 +16,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def test_cloud_health_validates_evidence_and_local_storage():
     response=TestClient(app).get('/api/health')
     assert response.status_code==200
-    assert response.json()=={'status':'ok','mode':'shared_demo','database':'sqlite','as_of':'2017-11-17T00:00:00'}
+    assert response.json()=={'status':'ok','mode':'shared_demo','database':'sqlite','as_of':'2017-11-17T00:00:00','data_source':'local_files','dataset_id':None}
     assert response.headers['cache-control']=='no-store'
 
 

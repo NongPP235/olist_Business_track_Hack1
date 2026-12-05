@@ -1,26 +1,27 @@
 """Olist Operations API with shared PostgreSQL or local SQLite persistence."""
-from functools import lru_cache
 from pathlib import Path
 from datetime import datetime,timezone
-import json
 import uuid
 from typing import Literal
 from fastapi import APIRouter,HTTPException,Query
 from pydantic import Field
 from domain.operations import Scenario,Contract,evaluate,WAGES,VERSION
 from domain.assumptions import PRESETS,make_assumed_scenario
-from domain.queue_readiness import PROJECTION_VERSION,projection_signature,deadline_summary
+from domain.queue_readiness import PROJECTION_VERSION,projection_signature as file_projection_signature,deadline_summary
 from .repository import repository
+from . import evidence_store
 
 ROOT=Path(__file__).resolve().parents[1]
 router=APIRouter(prefix='/api/operations',tags=['Olist Operations'])
 
 
-@lru_cache
+def projection_signature(root):
+    return evidence_store.projection_signature(root,file_projection_signature)
+
+
+@evidence_store.evidence_cache
 def data():
-    path=ROOT/'artifacts/operations_data.json'
-    if not path.exists():raise HTTPException(503,'Run python scripts/run.py operations to build local operations evidence.')
-    return json.loads(path.read_text(encoding='utf-8'))
+    return evidence_store.load_json('operations_data.json')
 
 
 @router.get('/queue')
@@ -51,16 +52,17 @@ def queue(q:str='',state:str='',status:str='all',offset:int=Query(0,ge=0),limit:
             'preset':selected,'projection_available':bool(projections)}
 
 
-@lru_cache
+@evidence_store.evidence_cache
 def queue_deadlines():
     d=data()
     return {r['seller_id']:deadline_summary(Scenario.model_validate(d['profiles'][r['seller_id']]['scenario']),d['as_of']) for r in d['queue']}
 
 
-@lru_cache
+@evidence_store.evidence_cache
 def queue_projections():
     try:
-        report=json.loads((ROOT/'artifacts/operations_scenario_results.json').read_text(encoding='utf-8'))
+        report=evidence_store.load_json('operations_scenario_results.json',optional=True)
+        if report is None:return {}
         if report.get('queue_projection_version')!=PROJECTION_VERSION:return {}
         if report.get('history_cutoff')!=data()['as_of']:return {}
         if report.get('queue_projection_signature')!=projection_signature(ROOT):return {}
@@ -79,10 +81,14 @@ def workspace(seller_id:str):
             'wage_references':WAGES,'source_note':'ออเดอร์อนุมัติแล้วและยังไม่มีเวลาส่งมอบก่อน snapshot; สต็อก/เวลา/ทีมเป็น input หรือสมมติฐาน'}
 
 
-@lru_cache
+@evidence_store.evidence_cache
 def assumption_data():
-    path=ROOT/'artifacts/operations_assumptions.json'
-    return json.loads(path.read_text(encoding='utf-8')) if path.exists() else None
+    return evidence_store.load_json('operations_assumptions.json',optional=True)
+
+
+@router.get('/dataset')
+def dataset_info():
+    return evidence_store.info()
 
 
 @router.post('/evaluate')

@@ -1,8 +1,9 @@
-"""Small Vercel entrypoint. Original Olist evidence stays in the backend bundle."""
+"""Small Vercel entrypoint. Published Olist evidence comes from Supabase."""
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from api.operations import router,data,assumption_data,queue_projections
 from api.repository import StorageUnavailable,repository,backend_name
+from api.evidence_store import info as dataset_info
 
 app=FastAPI(title='Olist Operations',version='1.1.0',docs_url=None,redoc_url=None,openapi_url=None)
 app.include_router(router)
@@ -25,6 +26,8 @@ async def response_headers(request,call_next):
 def health():
     snapshot=data()
     if not assumption_data() or not queue_projections():
-        return JSONResponse(status_code=503,content={'detail':'ไฟล์ Operations ไม่ครบหรือลายเซ็นข้อมูลไม่ตรง ตรวจ artifacts และ domain source ก่อน deploy'})
+        return JSONResponse(status_code=503,content={'detail':'ข้อมูล Operations ไม่ครบหรือลายเซ็นไม่ตรง ตรวจ Dataset ที่เผยแพร่และ domain source ก่อน deploy'})
     with repository() as repo:repo.check()
-    return {'status':'ok','mode':'shared_demo','database':backend_name(),'as_of':snapshot['as_of']}
+    metadata=dataset_info()
+    return {'status':'ok','mode':'shared_demo','database':backend_name(),'as_of':snapshot['as_of'],
+            'data_source':metadata['data_source'],'dataset_id':metadata['dataset_id']}

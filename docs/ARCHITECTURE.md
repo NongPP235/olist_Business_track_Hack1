@@ -2,11 +2,15 @@
 
 ## Product boundary
 
-Internal Thai operations prototype based on historical Black Friday 2017. Run locally on 127.0.0.1 only. Not deployed publicly. No authentication yet; add access control, HTTPS and data handling review before a shared production deployment.
+Thai operations prototype based on historical Black Friday 2017. Supports offline local use and the user-authorized Vercel/Supabase shared demo. No per-user authentication or tenant isolation is implemented.
 
-Runtime data-source constraint: only the nine supplied local Olist CSVs and their derived local artifacts. No external data API, LLM API, weather, maps, population or carrier API is used. FastAPI is our own local interface, not a third-party service. User-supplied stock/labor/finance values are explicit scenario assumptions. Fonts and Swagger UI are served locally; Content Security Policy restricts runtime connections to the same origin. Browser tests block every non-local HTTP request and verify the application and API docs still work with zero external requests. Internet is used only to install development dependencies; this does not send datasets to a prediction service.
+Business-source constraint: the nine supplied Olist CSVs, their reviewed derived data and explicit user scenarios. No external business-data API, AI, maps or carrier lookup is used. Cloud backend reads the authorized Supabase copy, not new third-party evidence. Fonts are bundled and browser requests remain same-origin; the frontend server proxy contacts only the configured backend. Local browser tests block external browser requests while the server may use Supabase when configured.
 
 ## Data flow and schema
+
+Cloud data path: original CSVs → `ml/dataset_import.py` → nine normalized `olist_source` tables + signed derived data in `olist_app.dataset_assets` → `api/evidence_store.py` → Operations API → frontend proxy → React. `dataset_releases` records source/asset hashes; `active_dataset` switches only after validation. The importer is checkpointed, keeps duplicate review/geolocation rows and validates source relationships/monetary totals. Geo ZIPs require aggregation before joining; two untranslated categories remain in products without an invalid category FK. Raw timestamp values retain their original timezone-naive representation. Schemas have RLS enabled and anonymous/authenticated direct Data API access revoked.
+
+With `DATABASE_URL`, all Operations read models come from PostgreSQL with SHA256 validation and a 60-second version cache; missing/corrupt data fails closed. Cloud packaging excludes `artifacts/**`. Without it, local files and SQLite remain available. Raw table edits do not automatically refresh a frozen analytical release or retrain models. See README's nine-table import instructions. Full CSV count: 1,550,922 rows; current snapshot: 3,095 seller profiles, 518 pending-work shops, 1,094 seller/order jobs, 1,280 units.
 
 The nine original Olist CSV files are read by the reviewed notebook. Orders → customers via customer_id; orders → items/payments/reviews via order_id; items → products via product_id and sellers via seller_id; products → translation via product_category_name. Customers/sellers → median geolocation per 5-digit ZIP prefix. Payments and reviews are reduced to order grain before joining; geolocation duplicates never fan out monetary rows. Reviews are analytical context, not prediction-time features.
 
@@ -58,4 +62,4 @@ tests/test_api.py validates serialization, saved-model reload parity, selection 
 
 ## Operations readiness limitations
 
-Scenario fractions are conditional late-handoff simulations, not the existing model score or calibrated late-arrival probabilities. Missing stock or worker count prevents complete risk/finance estimates. Wage references are static historical local records. Cost categories remain nullable until entered. Paid shift wages and additional intervention costs remain separate from delay losses. Local source data, model artifacts and scenario database are separate. Public deployment, multiuser authorization, actual operator studies and timing calibration remain unimplemented.
+Scenario fractions are conditional late-handoff simulations, not calibrated late-arrival probabilities. Missing stock or worker count prevents complete estimates. Wages are static historical references; costs remain nullable until entered. Paid shifts stay separate from delay losses. Local source/model files remain available for development; the cloud demo reads published evidence and saved plans from Supabase. Multiuser authorization, actual operator studies and timing calibration remain unimplemented.

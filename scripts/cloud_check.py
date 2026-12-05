@@ -11,6 +11,7 @@ from dotenv import load_dotenv
 load_dotenv(ROOT/'.env',override=False)
 from api.operations import data,assumption_data,queue_projections
 from api.repository import repository,backend_name,StorageUnavailable
+from api.evidence_store import info as dataset_info
 
 
 def main():
@@ -20,13 +21,15 @@ def main():
     try:
         source=data()
         if not assumption_data() or not queue_projections():
-            print('Operations artifacts missing or source signatures differ. Rebuild them before deployment.')
+            print('Operations evidence missing or source signatures differ. Rebuild and publish the dataset before deployment.')
             return 1
         with repository() as repo:repo.check()
     except StorageUnavailable as error:
         print(str(error))
         return 1
-    print(json.dumps({'status':'ok','database':backend_name(),'as_of':source['as_of'],'check':'read_only','workspace':'shared_demo'}))
+    metadata=dataset_info()
+    print(json.dumps({'status':'ok','database':backend_name(),'as_of':source['as_of'],'check':'read_only',
+                      'workspace':'shared_demo',**metadata}))
     return 0
 
 

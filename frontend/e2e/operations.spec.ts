@@ -214,7 +214,7 @@ test('finance distinguishes unknown values from explicitly staged zero costs',as
  await expect(summary.locator('dd')).toHaveText(['ยังไม่ทราบ','ยังไม่ทราบ','ยังไม่ทราบ','ยังไม่ทราบ','R$0.00','R$0.00','0 นาที','ยังไม่ทราบ'])
 })
 
-test('manual case and measured observation survive refresh and SQLite reload',async({page})=>{
+test('manual case and measured observation survive refresh and database reload',async({page})=>{
  const title=`ทดสอบอัตโนมัติ Olist ${Date.now()}`
  await page.goto('/?ops=lab')
  await page.getByLabel('ชื่อแผน',{exact:true}).fill(title)
@@ -234,7 +234,7 @@ test('manual case and measured observation survive refresh and SQLite reload',as
  await expect(page.locator('.ops-metrics>div').nth(3)).toContainText('2')
  await expect(page.locator('.ops-orders-table .ops-order-stock-value')).toHaveText('10 ชิ้น')
  await page.getByRole('button',{name:'บันทึกแผน',exact:true}).click()
- await expect(page.getByRole('status').filter({hasText:'บันทึกแผนและผลคำนวณไว้ในเครื่องแล้ว'})).toBeVisible()
+ await expect(page.getByRole('status').filter({hasText:'บันทึกแผนและผลคำนวณแล้ว'})).toBeVisible()
  await expect(page).toHaveURL(/case=/)
  const id=new URL(page.url()).searchParams.get('case')!
  const log='../artifacts/operations_test_created_cases.json';const created=fs.existsSync(log)?JSON.parse(fs.readFileSync(log,'utf8')):[];created.push({id,title});fs.writeFileSync(log,JSON.stringify(created))

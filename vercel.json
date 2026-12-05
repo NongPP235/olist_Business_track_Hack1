@@ -5,8 +5,7 @@
   "functions": {
     "app.py": {
       "maxDuration": 60,
-      "includeFiles": "artifacts/{operations_data,operations_assumptions,operations_scenario_results}.json",
-      "excludeFiles": "{.git/**,.venv/**,.web_deps/**,local_data/**,frontend/**,tests/**,docs/**,supabase/**,artifacts/*.png,artifacts/*.ipynb,artifacts/*model.joblib,artifacts/model_bundle.joblib,artifacts/dashboard.json,artifacts/loss_evidence.json}"
+      "excludeFiles": "{.git/**,.venv/**,.web_deps/**,local_data/**,frontend/**,tests/**,docs/**,supabase/**,artifacts/**}"
     }
   }
 }

@@ -59,14 +59,8 @@ tests/
 frontend/e2e/
 docs/
 
-# Runtime artifact allowlist; training notebooks, reports and screenshots stay out.
-artifacts/*
-!artifacts/operations_data.json
-!artifacts/operations_assumptions.json
-!artifacts/operations_scenario_results.json
-!artifacts/dashboard.json
-!artifacts/model_bundle.joblib
-!artifacts/loss_evidence.json
+# Cloud runtime reads the active Dataset from Supabase, not local artifacts.
+artifacts/
 
 # Keep domain/*.py: queue projections verify their source-file signatures.
 # app.py/vercel.json configure the cloud app; DATABASE_URL is supplied by Vercel.
